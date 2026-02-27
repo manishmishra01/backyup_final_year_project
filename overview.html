@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContractSense AI — Full Technical Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060910;
+  --surface: #0D1117;
+  --surface2: #141B24;
+  --surface3: #1C2533;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #E8EDF5;
+  --text-dim: rgba(232,237,245,0.5);
+  --text-faint: rgba(232,237,245,0.28);
+  --cyan: #00D4FF;
+  --cyan-dim: rgba(0,212,255,0.12);
+  --green: #00E5A0;
+  --green-dim: rgba(0,229,160,0.1);
+  --red: #FF4757;
+  --red-dim: rgba(255,71,87,0.1);
+  --amber: #FFB830;
+  --amber-dim: rgba(255,184,48,0.1);
+  --purple: #A855F7;
+  --purple-dim: rgba(168,85,247,0.1);
+  --blue: #3B82F6;
+  --blue-dim: rgba(59,130,246,0.1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(0,212,255,0.3); border-radius: 2px; }
+
+/* GRID BACKGROUND */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* GLOW ORB */
+body::after {
+  content: '';
+  position: fixed;
+  top: -200px; left: 50%;
+  transform: translateX(-50%);
+  width: 800px; height: 400px;
+  background: radial-gradient(ellipse, rgba(0,212,255,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(6,9,16,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+}
+
+.nav-brand {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--cyan);
+  letter-spacing: 1px;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-tab {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-tab:hover, .nav-tab.active {
+  color: var(--cyan);
+  border-color: rgba(0,212,255,0.3);
+  background: rgba(0,212,255,0.06);
+}
+
+/* MAIN */
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 64px 48px 120px;
+  position: relative; z-index: 1;
+}
+
+/* HERO */
+.page-hero {
+  margin-bottom: 72px;
+  text-align: center;
+}
+
+.hero-kicker {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(0,212,255,0.25);
+  padding: 6px 18px;
+  border-radius: 100px;
+  background: rgba(0,212,255,0.05);
+}
+
+.page-hero h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 20px;
+  letter-spacing: -1px;
+}
+
+.page-hero h1 em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.page-hero p {
+  font-size: 16px;
+  color: var(--text-dim);
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* SECTION */
+.section {
+  margin-bottom: 72px;
+  display: none;
+}
+.section.active { display: block; }
+
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(0,212,255,0.3), transparent);
+}
+
+.section-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 36px;
+  font-weight: 400;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+
+.section-sub {
+  font-size: 15px;
+  color: var(--text-dim);
+  margin-bottom: 40px;
+  max-width: 640px;
+}
+
+/* OVERVIEW CARDS */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.ov-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.ov-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border2);
+}
+
+.ov-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.ov-card.c1::before { background: var(--cyan); }
+.ov-card.c2::before { background: var(--amber); }
+.ov-card.c3::before { background: var(--red); }
+.ov-card.c4::before { background: var(--green); }
+
+.ov-num {
+  font-family: 'Instrument Serif', serif;
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.ov-card.c1 .ov-num { color: var(--cyan); }
+.ov-card.c2 .ov-num { color: var(--amber); }
+.ov-card.c3 .ov-num { color: var(--red); }
+.ov-card.c4 .ov-num { color: var(--green); }
+
+.ov-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+/* ARCHITECTURE FLOW */
+.arch-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 40px 0;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.arch-node {
+  flex: 1;
+  min-width: 140px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 16px;
+  text-align: center;
+  position: relative;
+}
+
+.arch-arrow {
+  display: flex;
+  align-items: center;
+  color: var(--cyan);
+  font-size: 20px;
+  padding: 0 8px;
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.arch-node-icon { font-size: 28px; margin-bottom: 8px; }
+
+.arch-node-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--cyan);
+}
+
+.arch-node-tech {
+  font-size: 11px;
+  color: var(--text-faint);
+  line-height: 1.5;
+}
+
+/* TECH STACK */
+.stack-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.stack-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.stack-block-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stack-block-header .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.stack-rows { padding: 8px 0; }
+
+.stack-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.2s;
+}
+
+.stack-row:hover { background: rgba(255,255,255,0.03); }
+.stack-row:last-child { border-bottom: none; }
+
+.stack-row-name {
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stack-row-name .tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  text-transform: uppercase;
+}
+
+.stack-row-why {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: right;
+  max-width: 180px;
+}
+
+/* PROBLEMS */
+.problems-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.problem-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  border-radius: 0 12px 12px 0;
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 20px;
+  align-items: start;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.problem-card:hover {
+  background: var(--surface2);
+  border-left-color: var(--amber);
+}
+
+.problem-card.medium { border-left-color: var(--amber); }
+.problem-card.low { border-left-color: var(--green); }
+
+.prob-num {
+  font-family: 'Instrument Serif', serif;
+  font-size: 36px;
+  color: var(--text-faint);
+  line-height: 1;
+  min-width: 32px;
+}
+
+.prob-body h4 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prob-body p {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+
+.prob-solution {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+.prob-solution strong {
+  color: var(--green);
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.difficulty-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.diff-hard { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,71,87,0.2); }
+.diff-medium { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,184,48,0.2); }
+.diff-easy { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
+
+/* IMPROVEMENTS */
+.improv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.improv-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.improv-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border2);
+}
+
+.improv-card::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  border-radius: 0 12px 0 100%;
+  opacity: 0.06;
+}
+
+.improv-card.v1::after { background: var(--cyan); }
+.improv-card.v2::after { background: var(--purple); }
+.improv-card.v3::after { background: var(--amber); }
+.improv-card.v4::after { background: var(--green); }
+
+.improv-phase {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.improv-card.v1 .improv-phase { color: var(--cyan); }
+.improv-card.v2 .improv-phase { color: var(--purple); }
+.improv-card.v3 .improv-phase { color: var(--amber); }
+.improv-card.v4 .improv-phase { color: var(--green); }
+
+.improv-card h4 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.improv-items {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.improv-items li {
+  font-size: 13px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+}
+
+.improv-items li::before {
+  content: '→';
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.improv-card.v1 .improv-items li::before { color: var(--cyan); }
+.improv-card.v2 .improv-items li::before { color: var(--purple); }
+.improv-card.v3 .improv-items li::before { color: var(--amber); }
+.improv-card.v4 .improv-items li::before { color: var(--green); }
+
+/* ROADMAP */
+.roadmap {
+  position: relative;
+  padding-left: 32px;
+}
+
+.roadmap::before {
+  content: '';
+  position: absolute;
+  left: 11px; top: 8px; bottom: 8px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--cyan), var(--purple), var(--amber), var(--green));
+  border-radius: 2px;
+}
+
+.roadmap-item {
+  position: relative;
+  margin-bottom: 32px;
+  padding-left: 28px;
+}
+
+.roadmap-item::before {
+  content: '';
+  position: absolute;
+  left: -21px; top: 6px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+}
+
+.roadmap-item.phase1::before { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+.roadmap-item.phase2::before { background: var(--purple); box-shadow: 0 0 10px var(--purple); }
+.roadmap-item.phase3::before { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+.roadmap-item.phase4::before { background: var(--green); box-shadow: 0 0 10px var(--green); }
+
+.roadmap-phase {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.roadmap-item.phase1 .roadmap-phase { color: var(--cyan); }
+.roadmap-item.phase2 .roadmap-phase { color: var(--purple); }
+.roadmap-item.phase3 .roadmap-phase { color: var(--amber); }
+.roadmap-item.phase4 .roadmap-phase { color: var(--green); }
+
+.roadmap-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.roadmap-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.roadmap-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rtag {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+/* CODE BLOCK */
+.code-block {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-dim);
+  margin: 16px 0;
+  overflow-x: auto;
+}
+
+.code-block .comment { color: rgba(0,212,255,0.4); }
+.code-block .keyword { color: var(--cyan); }
+.code-block .string { color: var(--green); }
+.code-block .fn { color: var(--purple); }
+.code-block .val { color: var(--amber); }
+
+/* COMPARISON TABLE */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.compare-table th {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 14px 20px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  color: var(--text-dim);
+}
+
+.compare-table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 13px;
+}
+
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+.yes { color: var(--green); font-weight: 600; }
+.no { color: var(--red); }
+.partial { color: var(--amber); }
+
+/* COST METER */
+.cost-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.cost-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.cost-tier {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.cost-val {
+  font-family: 'Instrument Serif', serif;
+  font-size: 32px;
+  margin-bottom: 4px;
+}
+
+.cost-item:nth-child(1) .cost-val { color: var(--green); }
+.cost-item:nth-child(2) .cost-val { color: var(--cyan); }
+.cost-item:nth-child(3) .cost-val { color: var(--purple); }
+
+.cost-note { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+/* CHIP */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+.chip.cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(0,212,255,0.2); }
+.chip.red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,71,87,0.2); }
+.chip.green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
+.chip.amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,184,48,0.2); }
+.chip.purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(168,85,247,0.2); }
+
+/* HIGHLIGHT BOX */
+.highlight-box {
+  background: linear-gradient(135deg, rgba(0,212,255,0.05), rgba(168,85,247,0.05));
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 12px;
+  padding: 24px 28px;
+  margin: 24px 0;
+}
+
+.highlight-box h4 {
+  color: var(--cyan);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.highlight-box p {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+/* ANIMATION */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in { animation: fadeInUp 0.5s ease forwards; }
+.delay-1 { animation-delay: 0.1s; opacity: 0; }
+.delay-2 { animation-delay: 0.2s; opacity: 0; }
+.delay-3 { animation-delay: 0.3s; opacity: 0; }
+.delay-4 { animation-delay: 0.4s; opacity: 0; }
+
+/* BADGE */
+.version-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: rgba(168,85,247,0.1);
+  border: 1px solid rgba(168,85,247,0.25);
+  color: var(--purple);
+  margin-left: 8px;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">⬡ ContractSense AI — Technical Blueprint</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('overview')">Overview</button>
+    <button class="nav-tab" onclick="showSection('stack')">Tech Stack</button>
+    <button class="nav-tab" onclick="showSection('problems')">Real Problems</button>
+    <button class="nav-tab" onclick="showSection('improvements')">Improvements</button>
+    <button class="nav-tab" onclick="showSection('roadmap')">Roadmap</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ================================================ OVERVIEW -->
+<div class="section active" id="section-overview">
+  <div class="page-hero fade-in">
+    <div class="hero-kicker">📘 Complete Technical Blueprint</div>
+    <h1>Build <em>ContractSense AI</em><br>for Real Production</h1>
+    <p>Everything you need — architecture, stack choices, real engineering problems, and a phased improvement plan to ship a production-grade product.</p>
+  </div>
+
+  <div class="section-label">System At a Glance</div>
+  <div class="overview-grid fade-in delay-1">
+    <div class="ov-card c1">
+      <div class="ov-num">5</div>
+      <div class="ov-label">Core Layers</div>
+    </div>
+    <div class="ov-card c2">
+      <div class="ov-num">12</div>
+      <div class="ov-label">Tech Choices</div>
+    </div>
+    <div class="ov-card c3">
+      <div class="ov-num">9</div>
+      <div class="ov-label">Real Problems</div>
+    </div>
+    <div class="ov-card c4">
+      <div class="ov-num">4</div>
+      <div class="ov-label">Build Phases</div>
+    </div>
+  </div>
+
+  <div class="section-label">System Architecture Flow</div>
+  <div class="section-sub">How a document travels through ContractSense AI, layer by layer</div>
+
+  <div class="arch-flow fade-in delay-2">
+    <div class="arch-node">
+      <div class="arch-node-icon">📤</div>
+      <div class="arch-node-title">Upload</div>
+      <div class="arch-node-tech">React UI<br>S3 / Cloud Storage<br>PDF · DOCX · TXT</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="arch-node-icon">🔍</div>
+      <div class="arch-node-title">Extract</div>
+      <div class="arch-node-tech">PyMuPDF<br>python-docx<br>Tesseract OCR</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="arch-node-icon">🧠</div>
+      <div class="arch-node-title">Analyze</div>
+      <div class="arch-node-tech">GPT-4 / Claude<br>LangChain<br>Clause NLP</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="arch-node-icon">📊</div>
+      <div class="arch-node-title">Risk Score</div>
+      <div class="arch-node-tech">Custom Rules<br>Fine-tuned Model<br>Risk DB</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="arch-node-icon">📋</div>
+      <div class="arch-node-title">Report</div>
+      <div class="arch-node-tech">React Dashboard<br>PDF Export<br>Email Delivery</div>
+    </div>
+  </div>
+
+  <div class="highlight-box fade-in delay-3">
+    <h4>💡 Key Insight</h4>
+    <p>The hardest part of this system is <strong>not the UI</strong> — it's reliably extracting structured legal meaning from unstructured contract text. The AI layer needs to distinguish between a standard liability clause and an asymmetric one, understand legal jurisdiction context, and map financial amounts to their triggers. That requires careful prompt engineering + a legal clause database as reference.</p>
+  </div>
+
+  <div class="section-label" style="margin-top:40px;">What the Demo Shows vs. What's Real</div>
+  <table class="compare-table fade-in delay-4">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Demo (HTML)</th>
+        <th>Real System Needs</th>
+        <th>Complexity</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>File Upload</strong></td>
+        <td><span class="partial">Static mock</span></td>
+        <td>Real PDF/DOCX parsing, virus scan, S3 storage</td>
+        <td><span class="chip amber">Medium</span></td>
+      </tr>
+      <tr>
+        <td><strong>Text Extraction</strong></td>
+        <td><span class="no">Hardcoded</span></td>
+        <td>OCR for scanned PDFs, layout preservation, table extraction</td>
+        <td><span class="chip red">Hard</span></td>
+      </tr>
+      <tr>
+        <td><strong>Clause Detection</strong></td>
+        <td><span class="no">Hardcoded</span></td>
+        <td>LLM with legal clause prompts + fallback regex patterns</td>
+        <td><span class="chip red">Hard</span></td>
+      </tr>
+      <tr>
+        <td><strong>Risk Scoring</strong></td>
+        <td><span class="no">Static 7.8</span></td>
+        <td>Rules engine + ML model trained on legal precedents</td>
+        <td><span class="chip red">Hard</span></td>
+      </tr>
+      <tr>
+        <td><strong>Financial Extraction</strong></td>
+        <td><span class="no">Hardcoded</span></td>
+        <td>Named entity recognition for $amounts, %, dates</td>
+        <td><span class="chip amber">Medium</span></td>
+      </tr>
+      <tr>
+        <td><strong>Processing Progress</strong></td>
+        <td><span class="partial">Fake timer</span></td>
+        <td>Real async job queue (Celery/Redis), websocket updates</td>
+        <td><span class="chip amber">Medium</span></td>
+      </tr>
+      <tr>
+        <td><strong>User Auth & History</strong></td>
+        <td><span class="no">None</span></td>
+        <td>Auth (Clerk/Auth0), PostgreSQL document history</td>
+        <td><span class="chip cyan">Manageable</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ================================================ STACK -->
+<div class="section" id="section-stack">
+  <div class="section-label">Technology Choices</div>
+  <div class="section-title">Recommended Tech Stack</div>
+  <div class="section-sub">Each choice is made for a specific reason — not just popularity. Here's what to use and why.</div>
+
+  <div class="stack-grid">
+
+    <!-- FRONTEND -->
+    <div class="stack-block">
+      <div class="stack-block-header">
+        <div class="dot" style="background:var(--cyan)"></div>
+        🖥️ Frontend
+      </div>
+      <div class="stack-rows">
+        <div class="stack-row">
+          <div class="stack-row-name">
+            Next.js 14 (App Router)
+            <span class="tag chip cyan">Core</span>
+          </div>
+          <div class="stack-row-why">SSR + file routing + API routes in one</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">React 18 + TypeScript</div>
+          <div class="stack-row-why">Type safety for complex clause data models</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">Tailwind CSS + shadcn/ui</div>
+          <div class="stack-row-why">Fast, accessible, consistent UI</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">react-dropzone</div>
+          <div class="stack-row-why">Handles file upload UX, type validation</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">Recharts / D3.js</div>
+          <div class="stack-row-why">Risk visualization, contract charts</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">Socket.io Client</div>
+          <div class="stack-row-why">Real-time processing progress updates</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BACKEND -->
+    <div class="stack-block">
+      <div class="stack-block-header">
+        <div class="dot" style="background:var(--purple)"></div>
+        ⚙️ Backend / API
+      </div>
+      <div class="stack-rows">
+        <div class="stack-row">
+          <div class="stack-row-name">
+            Python FastAPI
+            <span class="tag chip purple">Core</span>
+          </div>
+          <div class="stack-row-why">Best ecosystem for NLP + async support</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">Celery + Redis</div>
+          <div class="stack-row-why">Async job queue for long analysis tasks</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">PostgreSQL + pgvector</div>
+          <div class="stack-row-why">Document storage + semantic search</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">Clerk / Auth0</div>
+          <div class="stack-row-why">Production auth with team/org support</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">AWS S3 / Cloudflare R2</div>
+          <div class="stack-row-why">Secure, scalable file storage</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">Stripe</div>
+          <div class="stack-row-why">Pay-per-analysis or subscription billing</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI / NLP -->
+    <div class="stack-block">
+      <div class="stack-block-header">
+        <div class="dot" style="background:var(--amber)"></div>
+        🧠 AI / NLP Layer
+      </div>
+      <div class="stack-rows">
+        <div class="stack-row">
+          <div class="stack-row-name">
+            Claude 3 Opus / GPT-4o
+            <span class="tag chip amber">Core</span>
+          </div>
+          <div class="stack-row-why">Best comprehension of legal language</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">LangChain</div>
+          <div class="stack-row-why">Chain of reasoning for multi-clause analysis</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">PyMuPDF + pdfplumber</div>
+          <div class="stack-row-why">Extracts text, tables, structure from PDF</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">python-docx</div>
+          <div class="stack-row-why">Word document parsing, style preservation</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">Tesseract OCR</div>
+          <div class="stack-row-why">Scanned/image-based PDF extraction</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">spaCy + Legal NER</div>
+          <div class="stack-row-why">Entity extraction — $amounts, dates, parties</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFRA -->
+    <div class="stack-block">
+      <div class="stack-block-header">
+        <div class="dot" style="background:var(--green)"></div>
+        🏗️ Infrastructure / DevOps
+      </div>
+      <div class="stack-rows">
+        <div class="stack-row">
+          <div class="stack-row-name">
+            Docker + Compose
+            <span class="tag chip green">Dev</span>
+          </div>
+          <div class="stack-row-why">Reproducible local environment</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">AWS ECS / Railway</div>
+          <div class="stack-row-why">Container hosting, auto-scaling</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">Vercel (Frontend)</div>
+          <div class="stack-row-why">Instant Next.js deploy, edge network</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">GitHub Actions CI/CD</div>
+          <div class="stack-row-why">Automated tests + deploy pipeline</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">Sentry + Posthog</div>
+          <div class="stack-row-why">Error tracking + product analytics</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-row-name">Cloudflare WAF</div>
+          <div class="stack-row-why">Security for legal documents — critical</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-label">Estimated Infrastructure Cost</div>
+  <div class="cost-breakdown">
+    <div class="cost-item">
+      <div class="cost-tier">MVP / Prototype</div>
+      <div class="cost-val">~$0</div>
+      <div class="cost-note">Vercel free tier + Supabase free + OpenAI pay-per-use. First 100 analyses essentially free.</div>
+    </div>
+    <div class="cost-item">
+      <div class="cost-tier">Small Business (100/mo)</div>
+      <div class="cost-val">~$80</div>
+      <div class="cost-note">Railway $20 + Supabase Pro $25 + AI API ~$30 + S3 ~$5/mo</div>
+    </div>
+    <div class="cost-item">
+      <div class="cost-tier">Scale (10,000/mo)</div>
+      <div class="cost-val">~$1.2K</div>
+      <div class="cost-note">ECS cluster + RDS + Redis + AI API costs at scale. Revenue should far exceed this.</div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <h4>⚡ AI API Cost Optimization</h4>
+    <p>Each contract analysis with GPT-4o costs roughly <strong>$0.02–0.15</strong> depending on document length. Use <strong>chunking</strong> — split the contract into sections and analyze each chunk separately. Cache results for identical clause text. For large volumes, fine-tune a smaller model (GPT-3.5 or Mistral 7B) on labeled contract data to cut costs by 90%.</p>
+  </div>
+</div>
+
+<!-- ================================================ PROBLEMS -->
+<div class="section" id="section-problems">
+  <div class="section-label">Engineering Reality Check</div>
+  <div class="section-title">9 Real Problems You'll Face</div>
+  <div class="section-sub">These are the actual hard parts — not theory, but real engineering challenges when building a production legal AI system.</div>
+
+  <div class="problems-list">
+
+    <div class="problem-card">
+      <div class="prob-num">01</div>
+      <div class="prob-body">
+        <h4>🔴 PDF Extraction is Nightmarish <span class="chip red">Critical</span></h4>
+        <p>Legal contracts come as scanned images, password-protected PDFs, multi-column layouts, or PDFs generated from Word with weird encoding. Standard text extraction often returns garbled text, broken paragraphs, or completely wrong ordering — especially for contracts with tables, headers, and footnotes.</p>
+        <div class="prob-solution">
+          <strong>→ Solution</strong>
+          Use a multi-fallback pipeline: PyMuPDF first (best for digital PDFs), then pdfplumber (for tables), then Tesseract OCR as last resort for scanned pages. Detect page type automatically. Normalize extracted text before passing to AI.
+        </div>
+      </div>
+      <div class="difficulty-badge diff-hard">Hard</div>
+    </div>
+
+    <div class="problem-card">
+      <div class="prob-num">02</div>
+      <div class="prob-body">
+        <h4>🔴 LLM Hallucination on Legal Text <span class="chip red">Critical</span></h4>
+        <p>AI models sometimes "find" clauses that don't exist, invent dollar amounts, or misclassify a limitation clause as an indemnification clause. In legal contexts, a wrong answer is worse than no answer — it could lead users to sign a dangerous contract thinking it was reviewed.</p>
+        <div class="prob-solution">
+          <strong>→ Solution</strong>
+          Always quote the exact source text from the contract alongside every finding. Run a verification pass: re-check that each detected clause actually appears verbatim. Use a "confidence score" and flag low-confidence extractions for human review. Never show conclusions without evidence.
+        </div>
+      </div>
+      <div class="difficulty-badge diff-hard">Hard</div>
+    </div>
+
+    <div class="problem-card">
+      <div class="prob-num">03</div>
+      <div class="prob-body">
+        <h4>🔴 Long Contracts Exceed LLM Context Window <span class="chip red">Critical</span></h4>
+        <p>Many enterprise contracts are 80–200+ pages. GPT-4 has a ~128K token context window, but stuffing an entire contract in one API call is expensive, slow, and produces worse results than structured analysis. Some contracts (government, real estate) can be 300+ pages.</p>
+        <div class="prob-solution">
+          <strong>→ Solution</strong>
+          Implement semantic chunking — split by section headers (§1, §2 etc.) rather than arbitrary token counts. Use embeddings + vector search (pgvector) to find which chunks are relevant for each clause type. Analyze each relevant chunk separately, then synthesize. This also dramatically reduces cost.
+        </div>
+      </div>
+      <div class="difficulty-badge diff-hard">Hard</div>
+    </div>
+
+    <div class="problem-card medium">
+      <div class="prob-num">04</div>
+      <div class="prob-body">
+        <h4>🟡 Processing Takes Too Long (UX Problem) <span class="chip amber">Medium</span></h4>
+        <p>A real analysis pipeline — OCR + text cleaning + multiple AI calls + risk scoring — takes 30 seconds to 3 minutes. Users can't just sit and wait. A frozen browser page with a spinner will get you abandoned. This is a major UX kill.</p>
+        <div class="prob-solution">
+          <strong>→ Solution</strong>
+          Push analysis to a Celery background job immediately. Use WebSockets (Socket.io) to push real-time step-by-step progress to the frontend, just like the demo shows. Show meaningful progress: "Detected 4 payment clauses…" not just a spinner. Optionally send email when done for very long docs.
+        </div>
+      </div>
+      <div class="difficulty-badge diff-medium">Medium</div>
+    </div>
+
+    <div class="problem-card medium">
+      <div class="prob-num">05</div>
+      <div class="prob-body">
+        <h4>🟡 "Unusual" is Subjective — What's Your Baseline? <span class="chip amber">Medium</span></h4>
+        <p>The demo flags a 2.5%/month late fee as unusual. But unusual compared to what? A UK software contract has different norms than a US construction contract or an Indian employment agreement. Without a benchmark database, your "risk score" is just AI opinion, not grounded analysis.</p>
+        <div class="prob-solution">
+          <strong>→ Solution</strong>
+          Build or license a clause database — 10,000+ real contracts categorized by industry, jurisdiction, and contract type. Compare each detected clause against the distribution for that contract type. "2.5%/month is in the 94th percentile for SaaS agreements in the US" is far more useful than "this seems high."
+        </div>
+      </div>
+      <div class="difficulty-badge diff-medium">Medium</div>
+    </div>
+
+    <div class="problem-card medium">
+      <div class="prob-num">06</div>
+      <div class="prob-body">
+        <h4>🟡 Security — You're Handling Highly Sensitive Documents <span class="chip amber">Medium</span></h4>
+        <p>Users will upload NDAs, M&A agreements, employment contracts, and IP assignments. A data breach isn't just embarrassing — it could be catastrophic for clients and expose you to serious legal liability. This is not a startup "move fast and fix later" situation.</p>
+        <div class="prob-solution">
+          <strong>→ Solution</strong>
+          Encrypt files at rest (AES-256) and in transit (TLS 1.3). Use pre-signed S3 URLs with short expiry. Auto-delete uploaded files after analysis (keep only extracted data). Add SOC 2 compliance roadmap from day 1. Consider on-premise deployment option for law firms and enterprises.
+        </div>
+      </div>
+      <div class="difficulty-badge diff-medium">Medium</div>
+    </div>
+
+    <div class="problem-card low">
+      <div class="prob-num">07</div>
+      <div class="prob-body">
+        <h4>🟢 Multi-language & Multi-jurisdiction Contracts <span class="chip green">Solvable</span></h4>
+        <p>Contracts come in French, German, Spanish, Arabic, Chinese. Legal concepts don't translate 1:1 — a German "Haftungsbeschränkung" is not the same as a US liability cap. Initial versions will likely fail completely on non-English contracts.</p>
+        <div class="prob-solution">
+          <strong>→ Solution</strong>
+          Phase 1: English + English common law only. Clearly state this limitation. Phase 2: Add language detection (langdetect library), translate to English first with legal-aware prompts, then analyze. Phase 3: Train jurisdiction-specific models or prompts for top 5 legal systems.
+        </div>
+      </div>
+      <div class="difficulty-badge diff-easy">Manageable</div>
+    </div>
+
+    <div class="problem-card low">
+      <div class="prob-num">08</div>
+      <div class="prob-body">
+        <h4>🟢 Legal Liability — "This is Not Legal Advice" <span class="chip green">Solvable</span></h4>
+        <p>If a user relies on your AI analysis, signs a bad contract, and loses money, can they sue you? This is a real legal and business risk. Several legal tech startups have faced regulatory scrutiny for "unauthorized practice of law."</p>
+        <div class="prob-solution">
+          <strong>→ Solution</strong>
+          Prominent disclaimer on every screen and report: "This is not legal advice. ContractSense AI is a document review tool, not a law firm." Add to Terms of Service. Consider integrating a "Find a lawyer" CTA. This also differentiates you — AI + lawyer review is the winning combo.
+        </div>
+      </div>
+      <div class="difficulty-badge diff-easy">Manageable</div>
+    </div>
+
+    <div class="problem-card low">
+      <div class="prob-num">09</div>
+      <div class="prob-body">
+        <h4>🟢 Accuracy Evaluation — How Do You Know If It's Good? <span class="chip green">Solvable</span></h4>
+        <p>You can't just release the AI and assume it works. Lawyers reviewing the same contract might disagree on clause classification. Without a ground truth evaluation set, you have no idea if your 7.8 risk score means anything.</p>
+        <div class="prob-solution">
+          <strong>→ Solution</strong>
+          Create a test set of 50–100 contracts reviewed by actual lawyers with labeled clauses and risk assessments. Run every model update against this benchmark. Track precision/recall per clause type. Aim for >85% clause detection accuracy before launch. Make accuracy improvement a core metric.
+        </div>
+      </div>
+      <div class="difficulty-badge diff-easy">Manageable</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================ IMPROVEMENTS -->
+<div class="section" id="section-improvements">
+  <div class="section-label">Feature Development</div>
+  <div class="section-title">Improvements — 4 Phases</div>
+  <div class="section-sub">What to add beyond the demo, organized by priority and feasibility. Each phase builds on the last.</div>
+
+  <div class="improv-grid">
+
+    <div class="improv-card v1">
+      <div class="improv-phase">Phase 1 — Foundation</div>
+      <h4>Make the Demo Actually Work</h4>
+      <ul class="improv-items">
+        <li>Real PDF/DOCX file upload with progress bar tied to actual processing</li>
+        <li>Working AI clause extraction using GPT-4o or Claude API</li>
+        <li>User accounts, document history, and saved analyses</li>
+        <li>Proper error handling — corrupted files, empty PDFs, password-protected</li>
+        <li>Mobile-responsive layout (legal review happens on phones too)</li>
+        <li>Export analysis as PDF report or share via link</li>
+      </ul>
+    </div>
+
+    <div class="improv-card v2">
+      <div class="improv-phase">Phase 2 — Intelligence</div>
+      <h4>Smarter Analysis Engine</h4>
+      <ul class="improv-items">
+        <li>Clause-by-clause confidence scores — show how certain AI is</li>
+        <li>Contract type auto-detection (NDA, employment, SaaS, real estate)</li>
+        <li>Industry benchmarking — "This penalty is 3x the average for SaaS"</li>
+        <li>Suggested renegotiation language for flagged clauses</li>
+        <li>Multi-document comparison — compare two versions of a contract</li>
+        <li>Clause history tracking — how has this clause evolved across versions?</li>
+      </ul>
+    </div>
+
+    <div class="improv-card v3">
+      <div class="improv-phase">Phase 3 — Collaboration</div>
+      <h4>Team & Workflow Features</h4>
+      <ul class="improv-items">
+        <li>Inline commenting — team members annotate specific clauses</li>
+        <li>Approval workflow — route contracts to stakeholders for sign-off</li>
+        <li>Integration with DocuSign / HelloSign for seamless e-signing</li>
+        <li>Slack / email notifications for analysis completion</li>
+        <li>Lawyer referral network — connect users with attorneys for flagged clauses</li>
+        <li>Template library — compare uploaded contract against standard templates</li>
+      </ul>
+    </div>
+
+    <div class="improv-card v4">
+      <div class="improv-phase">Phase 4 — Enterprise Scale</div>
+      <h4>Enterprise & API Features</h4>
+      <ul class="improv-items">
+        <li>REST API so companies can integrate into their own contract workflow</li>
+        <li>On-premise deployment option for law firms with strict data policy</li>
+        <li>Custom clause training — train the model on client's own contract standards</li>
+        <li>Bulk processing — analyze 500 contracts overnight via batch API</li>
+        <li>Audit trail — full log of who reviewed what and when (compliance)</li>
+        <li>SSO / SAML for enterprise auth, role-based access control</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="section-label" style="margin-top:48px;">Demo-Specific UX Improvements</div>
+  <div class="section-sub">Things the current demo does wrong or should do better:</div>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Current Demo Behavior</th>
+        <th>Should Do Instead</th>
+        <th>Priority</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Fake processing animation (fixed timers)</td>
+        <td>Real progress fed from backend via WebSocket events</td>
+        <td><span class="chip red">Critical</span></td>
+      </tr>
+      <tr>
+        <td>Hardcoded contract data</td>
+        <td>Dynamic data from real AI analysis of uploaded document</td>
+        <td><span class="chip red">Critical</span></td>
+      </tr>
+      <tr>
+        <td>Risk score is static (7.8)</td>
+        <td>Calculated from weighted clause-level scores + rules engine</td>
+        <td><span class="chip red">Critical</span></td>
+      </tr>
+      <tr>
+        <td>No source highlighting in document</td>
+        <td>Click a clause → highlight its location in original PDF viewer</td>
+        <td><span class="chip amber">High</span></td>
+      </tr>
+      <tr>
+        <td>No way to see full contract text</td>
+        <td>Split-screen: analysis on left, PDF viewer on right with annotations</td>
+        <td><span class="chip amber">High</span></td>
+      </tr>
+      <tr>
+        <td>No ability to disagree with AI findings</td>
+        <td>Thumbs up/down per clause — use feedback to improve model</td>
+        <td><span class="chip amber">High</span></td>
+      </tr>
+      <tr>
+        <td>No export</td>
+        <td>Export full report as branded PDF, share link, or Word markup</td>
+        <td><span class="chip cyan">Medium</span></td>
+      </tr>
+      <tr>
+        <td>Single risk score number</td>
+        <td>Risk breakdown by category: Financial / Legal / Operational / Reputational</td>
+        <td><span class="chip cyan">Medium</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ================================================ ROADMAP -->
+<div class="section" id="section-roadmap">
+  <div class="section-label">Build Timeline</div>
+  <div class="section-title">Phased Roadmap to Production</div>
+  <div class="section-sub">Realistic time estimates for a 1–2 person team building from scratch. Each phase is independently shippable.</div>
+
+  <div class="roadmap">
+
+    <div class="roadmap-item phase1">
+      <div class="roadmap-phase">Phase 1 — Weeks 1–4</div>
+      <div class="roadmap-title">Working MVP</div>
+      <div class="roadmap-desc">
+        Real PDF upload → real text extraction → real AI clause detection → real results. No fancy UI needed — just something that actually works end-to-end with a real uploaded contract. This is your proof of concept for investors or early customers.
+      </div>
+      <div class="roadmap-tags">
+        <span class="rtag">FastAPI backend</span>
+        <span class="rtag">PyMuPDF</span>
+        <span class="rtag">GPT-4o integration</span>
+        <span class="rtag">Basic React UI</span>
+        <span class="rtag">File upload + S3</span>
+        <span class="rtag">3 clause types</span>
+      </div>
+    </div>
+
+    <div class="roadmap-item phase2">
+      <div class="roadmap-phase">Phase 2 — Weeks 5–8</div>
+      <div class="roadmap-title">Production-Ready Core</div>
+      <div class="roadmap-desc">
+        Add user authentication, document history, async processing with real-time progress, error handling for edge cases, and the polished dashboard UI (like the demo). At this point, you have something you can charge for.
+      </div>
+      <div class="roadmap-tags">
+        <span class="rtag">Auth (Clerk)</span>
+        <span class="rtag">PostgreSQL</span>
+        <span class="rtag">Celery + Redis</span>
+        <span class="rtag">WebSocket progress</span>
+        <span class="rtag">PDF report export</span>
+        <span class="rtag">Stripe billing</span>
+      </div>
+    </div>
+
+    <div class="roadmap-item phase3">
+      <div class="roadmap-phase">Phase 3 — Weeks 9–14</div>
+      <div class="roadmap-title">Intelligence & Accuracy</div>
+      <div class="roadmap-desc">
+        Build the evaluation benchmark, improve extraction accuracy, add contract type detection, industry benchmarking, confidence scores, and suggested renegotiation language. This is where ContractSense goes from "interesting demo" to "actually useful tool."
+      </div>
+      <div class="roadmap-tags">
+        <span class="rtag">Evaluation dataset</span>
+        <span class="rtag">Clause benchmarking DB</span>
+        <span class="rtag">Confidence scoring</span>
+        <span class="rtag">Contract type detection</span>
+        <span class="rtag">Renegotiation suggestions</span>
+        <span class="rtag">Accuracy metrics</span>
+      </div>
+    </div>
+
+    <div class="roadmap-item phase4">
+      <div class="roadmap-phase">Phase 4 — Weeks 15–20</div>
+      <div class="roadmap-title">Scale & Enterprise</div>
+      <div class="roadmap-desc">
+        Multi-user teams, collaboration features, API access, enterprise security (SOC 2 roadmap), bulk processing, and integrations with DocuSign and Slack. At this point you have a fundable, scalable B2B product.
+      </div>
+      <div class="roadmap-tags">
+        <span class="rtag">Team workspaces</span>
+        <span class="rtag">REST API</span>
+        <span class="rtag">DocuSign integration</span>
+        <span class="rtag">SOC 2 prep</span>
+        <span class="rtag">Bulk batch processing</span>
+        <span class="rtag">White-label option</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="highlight-box" style="margin-top:48px;">
+    <h4>🎯 The Minimum You Need to Launch</h4>
+    <p>
+      <strong>Backend:</strong> FastAPI + PyMuPDF + OpenAI API + PostgreSQL + S3 (2–3 weeks to build).<br><br>
+      <strong>Frontend:</strong> Next.js with a clean upload page and results dashboard (1 week).<br><br>
+      <strong>Total MVP:</strong> A skilled solo developer can have a working ContractSense in 3–4 weeks. The demo you already have is a great presentation tool — now the work is connecting it to real intelligence. The hardest problems are PDF extraction quality and preventing LLM hallucination. Solve those two first and everything else is standard web engineering.
+    </p>
+  </div>
+
+  <div class="section-label" style="margin-top:48px;">Monetization Strategy</div>
+  <table class="compare-table">
+    <thead>
+      <tr><th>Plan</th><th>Price</th><th>Target</th><th>Key Features</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Free</strong></td>
+        <td><span class="yes">$0</span></td>
+        <td>Individuals, freelancers</td>
+        <td>3 analyses/month, basic clause detection, watermarked report</td>
+      </tr>
+      <tr>
+        <td><strong>Pro</strong></td>
+        <td><span class="chip cyan">$29/mo</span></td>
+        <td>Entrepreneurs, SMBs</td>
+        <td>50 analyses/month, all clauses, PDF export, document history</td>
+      </tr>
+      <tr>
+        <td><strong>Business</strong></td>
+        <td><span class="chip purple">$99/mo</span></td>
+        <td>Teams, startups</td>
+        <td>Unlimited analyses, 5 seats, API access, team collaboration</td>
+      </tr>
+      <tr>
+        <td><strong>Enterprise</strong></td>
+        <td><span class="chip amber">Custom</span></td>
+        <td>Law firms, corporations</td>
+        <td>On-premise, SSO, custom training, SLA, dedicated support</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</main>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Trigger fade-in animations
+  document.querySelectorAll('#section-' + id + ' .fade-in').forEach(el => {
+    el.style.animation = 'none';
+    setTimeout(() => { el.style.animation = ''; }, 10);
+  });
+}
+</script>
+</body>
+</html>
