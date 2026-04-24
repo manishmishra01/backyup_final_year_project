@@ -19,7 +19,7 @@ const CitationList = ({ sources }) => {
   if (!sources || sources.length === 0) return null;
 
   return (
-    <div className="mt-4 border-t pt-4">
+    <div className="mt-4 border-t pt-4 animate-fade-in">
       <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
         <FileText className="w-4 h-4" />
         Sources ({sources.length})
@@ -29,7 +29,7 @@ const CitationList = ({ sources }) => {
         {sources.map((source, index) => (
           <div
             key={index}
-            className="border border-gray-200 rounded-lg overflow-hidden hover:border-gray-300 transition-colors"
+            className="border border-gray-200 rounded-lg overflow-hidden hover:border-gray-300 hover:bg-gray-50 transition-colors duration-200 ease-out"
           >
             <button
               onClick={() => toggleSource(index)}

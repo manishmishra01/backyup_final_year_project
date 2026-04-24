@@ -10,3 +10,4 @@ uvicorn
 langchain-core
 langchain_text_splitters
 sqlalchemy
+psycopg2-binary

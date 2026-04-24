@@ -12,49 +12,47 @@ const api = axios.create({
 
 export const ragService = {
   // ==========================================
-  // STREAMING QUERY (NEW - PRIMARY METHOD)
+  // STREAMING QUERY (FIXED & ROBUST)
   // ==========================================
-  // ==========================================
-// STREAMING QUERY (FIXED & ROBUST)
-// ==========================================
-async queryStream(question, onChunk) {
-  const response = await fetch(`${API_BASE_URL}/ask/stream`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
-  });
+  async queryStream(question, onChunk) {
+    const response = await fetch(`${API_BASE_URL}/ask/stream`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
 
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
 
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
 
-    buffer += decoder.decode(value, { stream: true });
+      buffer += decoder.decode(value, { stream: true });
 
-    const events = buffer.split("\n\n");
-    buffer = events.pop();
+      const events = buffer.split("\n\n");
+      buffer = events.pop();
 
-    for (const event of events) {
-      if (!event.startsWith("data:")) continue;
+      for (const event of events) {
+        if (!event.startsWith("data:")) continue;
 
-      const jsonStr = event.replace("data:", "").trim();
-      if (!jsonStr) continue;
+        const jsonStr = event.replace("data:", "").trim();
+        if (!jsonStr) continue;
 
-      const parsed = JSON.parse(jsonStr);
+        const parsed = JSON.parse(jsonStr);
 
-      if (parsed.type === "token") {
-        onChunk(parsed.content, false);
-      }
+        if (parsed.type === "token") {
+          onChunk(parsed.content, false);
+        }
 
-      if (parsed.type === "done") {
-        onChunk("", true);
+        if (parsed.type === "done") {
+          onChunk("", true);
+        }
       }
     }
-  }
-},
+  },
+
   // ==========================================
   // NON-STREAMING QUERY (FALLBACK)
   // ==========================================
@@ -86,27 +84,25 @@ async queryStream(question, onChunk) {
   },
 
   // ==========================================
-  // ORIGINAL METHODS (UNCHANGED)
+  // DOCUMENT MANAGEMENT & HISTORY
   // ==========================================
+  uploadDocuments: async (files) => {
+    const formData = new FormData();
 
-  // Upload documents to the RAG system
-  async uploadDocuments(files) {
-    try {
-      const formData = new FormData();
-      files.forEach((file) => {
-        formData.append('files', file);
-      });
+    files.forEach(file => {
+      formData.append("files", file);  // IMPORTANT: "files"
+    });
 
-      const response = await api.post('/upload', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-      return response.data;
-    } catch (error) {
-      console.error('Error uploading documents:', error);
-      throw error;
+    const response = await fetch("http://localhost:8000/api/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      throw new Error("Upload failed");
     }
+
+    return response.json();
   },
 
   // Get chat history
@@ -139,6 +135,17 @@ async queryStream(question, onChunk) {
     } catch (error) {
       console.error('Error fetching documents:', error);
       throw error;
+    }
+  },
+
+  // Clear chat history for a session
+  async clearHistory(sessionId) {
+    try {
+      const response = await api.delete(`/history/${sessionId}`);
+      return response.data;
+    } catch (error) {
+      // Not a fatal error — backend may not have this endpoint yet
+      console.warn('Clear history endpoint not available:', error.message);
     }
   },
 };

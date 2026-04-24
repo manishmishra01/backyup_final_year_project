@@ -3,7 +3,7 @@ import { Bot } from 'lucide-react';
 
 const LoadingIndicator = () => {
   return (
-    <div className="flex gap-4 p-6 bg-gray-50">
+    <div className="flex gap-4 p-6 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 rounded-xl animate-fade-in">
       <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center">
         <Bot className="w-5 h-5 text-white" />
       </div>

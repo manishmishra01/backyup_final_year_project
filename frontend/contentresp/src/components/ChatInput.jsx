@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Paperclip, X } from 'lucide-react';
+import { Send, Paperclip, X, Upload } from 'lucide-react';
 
 const ChatInput = ({ onSendMessage, onUploadFiles, isLoading }) => {
   const [message, setMessage] = useState('');
@@ -52,19 +52,20 @@ const ChatInput = ({ onSendMessage, onUploadFiles, isLoading }) => {
   };
 
   return (
-    <div className="border-t bg-white p-4">
+    <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 border border-slate-700/50 rounded-2xl p-5 shadow-2xl hover:border-slate-600/50 transition-all duration-300">
+      {/* Selected Files */}
       {selectedFiles.length > 0 && (
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div className="mb-4 flex flex-wrap gap-2 animate-fadeIn">
           {selectedFiles.map((file, index) => (
             <div
               key={index}
-              className="flex items-center gap-2 bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg text-sm"
+              className="flex items-center gap-2 bg-gradient-to-r from-cyan-500/15 to-blue-500/15 backdrop-blur-md border border-cyan-400/30 text-slate-200 px-3 py-2 rounded-xl text-sm hover:from-cyan-500/25 hover:to-blue-500/25 transition-all duration-200 group"
             >
-              <Paperclip className="w-4 h-4" />
+              <Paperclip className="w-4 h-4 text-cyan-400" />
               <span className="max-w-[200px] truncate">{file.name}</span>
               <button
                 onClick={() => removeFile(index)}
-                className="hover:bg-blue-100 rounded p-0.5"
+                className="ml-1 hover:bg-white/10 rounded-lg p-1 transition-all duration-200 group-hover:text-red-400"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -72,13 +73,15 @@ const ChatInput = ({ onSendMessage, onUploadFiles, isLoading }) => {
           ))}
           <button
             onClick={handleUpload}
-            className="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-blue-700 transition-colors"
+            className="flex items-center gap-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 shadow-lg hover:shadow-cyan-500/30 active:scale-95"
           >
+            <Upload className="w-4 h-4" />
             Upload Files
           </button>
         </div>
       )}
 
+      {/* Input Form */}
       <form onSubmit={handleSubmit} className="flex items-end gap-3">
         <input
           ref={fileInputRef}
@@ -89,36 +92,44 @@ const ChatInput = ({ onSendMessage, onUploadFiles, isLoading }) => {
           className="hidden"
         />
         
+        {/* Attach Button */}
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="flex-shrink-0 p-3 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+          className="flex-shrink-0 p-3 text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl transition-all duration-200 hover:scale-110"
           title="Attach files"
         >
           <Paperclip className="w-5 h-5" />
         </button>
 
+        {/* Textarea */}
         <div className="flex-1 relative">
           <textarea
             ref={textareaRef}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask a question about your documents..."
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none max-h-32 scrollbar-thin"
+            placeholder="Ask anything about your documents..."
+            className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700/50 text-slate-100 placeholder-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/30 resize-none max-h-32 scrollbar-thin transition-all duration-300 disabled:opacity-50"
             rows={1}
             disabled={isLoading}
           />
         </div>
 
+        {/* Send Button */}
         <button
           type="submit"
           disabled={!message.trim() || isLoading}
-          className="flex-shrink-0 p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+          className="flex-shrink-0 p-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl disabled:from-slate-700 disabled:to-slate-600 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-cyan-500/30 disabled:shadow-none hover:scale-110 active:scale-95 disabled:hover:scale-100"
         >
           <Send className="w-5 h-5" />
         </button>
       </form>
+
+      {/* Hint Text */}
+      <div className="mt-3 text-xs text-slate-500 text-center hover:text-slate-400 transition-colors duration-300">
+        Press Enter to send • Shift+Enter for new line
+      </div>
     </div>
   );
 };
